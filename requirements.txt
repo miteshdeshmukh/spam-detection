@@ -1,0 +1,11 @@
+numpy
+seaborn
+pandas
+matplotlib
+scikit-learn
+nltk
+pymongo
+certifi
+python-dotenv
+flask
+mysql-connector-python

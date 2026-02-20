@@ -1,0 +1,10 @@
+myvenv
+venv
+env
+__pycache__
+*.pyc
+.git
+.env
+.DS_Store
+.ipynb_checkpoints
+*.pkl

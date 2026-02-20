@@ -1,0 +1,10 @@
+myvenv/
+venv/
+env/
+spamdetection/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+.env
+*.log

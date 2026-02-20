@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spam Detection</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .container {
+      background: #ffffff;
+      padding: 35px 40px;
+      border-radius: 12px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.2);
+      width: 100%;
+      max-width: 420px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 25px;
+      font-size: 20px;
+      line-height: 1.4;
+    }
+
+    .input-group {
+      position: relative;
+      margin-bottom: 18px;
+    }
+
+    .input-group i {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      color: #777;
+      font-size: 14px;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 10px 12px 10px 38px;
+      border: 2px solid #bbb;
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: "Poppins", sans-serif;
+      background: #f9f9f9;
+      transition: all 0.3s ease;
+      resize: vertical;
+      min-height: 120px;
+    }
+
+    textarea:focus {
+      border-color: #667eea;
+      background: #fff;
+      box-shadow: 0 0 6px rgba(102, 126, 234, 0.3);
+      outline: none;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 5px;
+    }
+
+    button:hover {
+      background: linear-gradient(135deg, #5568d3, #6a3f91);
+      box-shadow: 0 6px 18px rgba(102, 126, 234, 0.35);
+    }
+
+    .result-section {
+      display: none;
+      background: #f9f9f9;
+      padding: 16px;
+      border-radius: 6px;
+      margin-top: 20px;
+      border-left: 4px solid #667eea;
+    }
+
+    .result-section.show {
+      display: block;
+    }
+
+    .result-badge {
+      display: inline-block;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .badge-spam {
+      background: #ff6b6b;
+      color: white;
+    }
+
+    .badge-ham {
+      background: #51cf66;
+      color: white;
+    }
+
+    .confidence-section {
+      background: white;
+      padding: 12px;
+      border-radius: 6px;
+      margin-top: 10px;
+    }
+
+    .confidence-label {
+      color: #666;
+      font-weight: 500;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .confidence-bar {
+      width: 100%;
+      height: 6px;
+      background: #e0e0e0;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .confidence-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      border-radius: 3px;
+      transition: width 0.6s ease;
+    }
+
+    .confidence-value {
+      text-align: right;
+      color: #667eea;
+      font-weight: 600;
+      margin-top: 4px;
+      font-size: 13px;
+    }
+
+    .error {
+      background: #fff3cd;
+      color: #856404;
+      padding: 10px 12px;
+      border-radius: 6px;
+      margin-bottom: 15px;
+      border-left: 4px solid #ffc107;
+      display: none;
+      font-size: 13px;
+    }
+
+    .error.show {
+      display: block;
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      color: #667eea;
+      font-weight: 600;
+      margin: 15px 0;
+      font-size: 14px;
+    }
+
+    .loading.show {
+      display: block;
+    }
+
+    .spinner {
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #667eea;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 8px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Detect Spam Messages & Emails</h1>
+    
+    <div class="error" id="errorMsg"></div>
+
+    <form onsubmit="analyzeText(event)" method="POST">
+      <div class="input-group">
+        <i class="fa-solid fa-envelope"></i>
+        <textarea 
+          id="textInput" 
+          name="message"
+          placeholder="Enter your message or email content here..."
+          required
+        ></textarea>
+      </div>
+
+      <button type="submit">Check for Spam</button>
+      <button type="button" onclick="clearForm()" style="background: #f5f5f5; color: #333; border: 2px solid #bbb; margin-top: 8px;">Clear</button>
+    </form>
+
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <p>Analyzing...</p>
+    </div>
+
+    <div class="result-section" id="resultSection">
+      <div class="result-badge" id="resultBadge"></div>
+      <div class="confidence-section">
+        <div class="confidence-label">Confidence Level</div>
+        <div class="confidence-bar">
+          <div class="confidence-fill" id="confidenceFill" style="width: 0%;"></div>
+        </div>
+        <div class="confidence-value" id="confidenceValue">0%</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function analyzeText(event) {
+      event.preventDefault();
+      
+      const textInput = document.getElementById('textInput').value.trim();
+      const errorMsg = document.getElementById('errorMsg');
+      const loading = document.getElementById('loading');
+      const resultSection = document.getElementById('resultSection');
+
+      errorMsg.classList.remove('show');
+      errorMsg.textContent = '';
+
+      if (!textInput) {
+        errorMsg.textContent = '⚠️ Please enter a message to analyze.';
+        errorMsg.classList.add('show');
+        resultSection.classList.remove('show');
+        return;
+      }
+
+      if (textInput.length < 5) {
+        errorMsg.textContent = '⚠️ Please enter a longer message (at least 5 characters).';
+        errorMsg.classList.add('show');
+        resultSection.classList.remove('show');
+        return;
+      }
+
+      loading.classList.add('show');
+      resultSection.classList.remove('show');
+
+      // Send data to Flask backend
+      const formData = new FormData();
+      formData.append('message', textInput);
+
+      fetch('/', {
+        method: 'POST',
+        body: formData
+      })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('Network response was not ok');
+        }
+        return response.json();
+      })
+      .then(data => {
+        if (data.error) {
+          errorMsg.textContent = '❌ ' + data.error;
+          errorMsg.classList.add('show');
+          loading.classList.remove('show');
+        } else {
+          const isSpam = data.prediction.toLowerCase() === 'spam';
+          const confidence = data.confidence || 75;
+          displayResult(isSpam, confidence);
+          loading.classList.remove('show');
+        }
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        errorMsg.textContent = '❌ Error processing request. Check console for details.';
+        errorMsg.classList.add('show');
+        loading.classList.remove('show');
+      });
+    }
+
+    function displayResult(isSpam, confidence) {
+      const resultSection = document.getElementById('resultSection');
+      const resultBadge = document.getElementById('resultBadge');
+      const confidenceFill = document.getElementById('confidenceFill');
+      const confidenceValue = document.getElementById('confidenceValue');
+
+      if (isSpam) {
+        resultBadge.textContent = '⚠️ SPAM DETECTED';
+        resultBadge.className = 'result-badge badge-spam';
+      } else {
+        resultBadge.textContent = '✅ NOT SPAM';
+        resultBadge.className = 'result-badge badge-ham';
+      }
+
+      const confidencePercent = Math.round(confidence);
+      confidenceFill.style.width = confidencePercent + '%';
+      confidenceValue.textContent = confidencePercent + '%';
+
+      resultSection.classList.add('show');
+    }
+
+    function clearForm() {
+      document.getElementById('textInput').value = '';
+      document.getElementById('resultSection').classList.remove('show');
+      document.getElementById('errorMsg').classList.remove('show');
+      document.getElementById('loading').classList.remove('show');
+      document.getElementById('textInput').focus();
+    }
+  </script>
+</body>
+</html>
